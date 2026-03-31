@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Models — From Architecture to Frontier</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg-dark: #0a0a0f;
+    --bg-card: #12121a;
+    --bg-card-alt: #1a1a2e;
+    --accent: #6366f1;
+    --accent-light: #818cf8;
+    --accent-glow: rgba(99, 102, 241, 0.15);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-bright: #f8fafc;
+    --green: #34d399;
+    --orange: #fb923c;
+    --red: #f87171;
+    --cyan: #22d3ee;
+    --pink: #f472b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; overflow-y: scroll; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .slide {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-number {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    font-size: 14px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    opacity: 0.6;
+  }
+
+  /* ===== SLIDE 1: TITLE ===== */
+  .slide-title {
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 30%, rgba(99,102,241,0.12) 0%, transparent 70%);
+  }
+
+  .slide-title h1 {
+    font-size: 4.5rem;
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--accent-light), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+
+  .slide-title .subtitle {
+    font-size: 1.5rem;
+    color: var(--text-dim);
+    font-weight: 300;
+    margin-bottom: 48px;
+  }
+
+  .slide-title .meta {
+    font-size: 1rem;
+    color: var(--text-dim);
+    opacity: 0.7;
+  }
+
+  .slide-title .meta a {
+    color: var(--accent-light);
+    text-decoration: none;
+  }
+
+  /* ===== COMMON ===== */
+  h2 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 40px;
+    color: var(--text-bright);
+  }
+
+  h2 .accent { color: var(--accent-light); }
+
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text-bright);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); }
+
+  .card-accent {
+    border-left: 3px solid var(--accent);
+  }
+
+  .card-green { border-left: 3px solid var(--green); }
+  .card-orange { border-left: 3px solid var(--orange); }
+  .card-red { border-left: 3px solid var(--red); }
+  .card-cyan { border-left: 3px solid var(--cyan); }
+  .card-pink { border-left: 3px solid var(--pink); }
+
+  .card .icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .card p, .card li {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .card ul { padding-left: 16px; }
+  .card li { margin-bottom: 6px; }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-purple { background: rgba(99,102,241,0.15); color: var(--accent-light); }
+  .tag-green { background: rgba(52,211,153,0.15); color: var(--green); }
+  .tag-orange { background: rgba(251,146,60,0.15); color: var(--orange); }
+  .tag-cyan { background: rgba(34,211,238,0.15); color: var(--cyan); }
+  .tag-pink { background: rgba(244,114,182,0.15); color: var(--pink); }
+
+  /* ===== TABLE ===== */
+  .comparison-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0.95rem;
+  }
+
+  .comparison-table th {
+    background: var(--bg-card-alt);
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-bright);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .comparison-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-dim);
+  }
+
+  .comparison-table tr:last-child td { border-bottom: none; }
+
+  /* ===== TIMELINE ===== */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--cyan), var(--green));
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 24px;
+    padding: 16px 24px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -38px;
+    top: 22px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg-dark);
+  }
+
+  .timeline-item .year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent-light);
+    font-weight: 500;
+  }
+
+  .timeline-item .title {
+    font-weight: 700;
+    color: var(--text-bright);
+    font-size: 1rem;
+  }
+
+  .timeline-item .desc {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  /* ===== ARCHITECTURE DIAGRAM ===== */
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 30px 0;
+  }
+
+  .arch-box {
+    background: var(--bg-card-alt);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 20px 28px;
+    text-align: center;
+    min-width: 160px;
+  }
+
+  .arch-box .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .arch-box .name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+
+  .arch-box.highlight {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .arch-arrow {
+    font-size: 1.5rem;
+    color: var(--text-dim);
+  }
+
+  /* ===== QUOTE ===== */
+  .quote-block {
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent);
+    padding: 24px 32px;
+    border-radius: 0 12px 12px 0;
+    margin: 24px 0;
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 1.1rem;
+  }
+
+  .quote-block .author {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--accent-light);
+    margin-top: 8px;
+    font-size: 0.9rem;
+  }
+
+  /* ===== CALLOUT ===== */
+  .callout {
+    background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(34,211,238,0.05));
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 12px;
+    padding: 20px 28px;
+    margin: 20px 0;
+    font-size: 0.95rem;
+  }
+
+  .callout strong { color: var(--accent-light); }
+
+  /* ===== DEMO SECTION ===== */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 20px;
+  }
+
+  .demo-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .demo-card .demo-header {
+    background: var(--bg-card-alt);
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .demo-card .demo-header h3 {
+    margin-bottom: 4px;
+  }
+
+  .demo-card .demo-body {
+    padding: 24px;
+  }
+
+  .demo-card .demo-body p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+
+  .tech-stack {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  /* ===== NAV ===== */
+  .nav-dots {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 100;
+  }
+
+  .nav-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+  }
+
+  .nav-dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* ===== FORMULA ===== */
+  .formula {
+    background: var(--bg-card-alt);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 16px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--cyan);
+    text-align: center;
+    margin: 16px 0;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .slide { padding: 40px 24px; }
+    h2 { font-size: 2rem; }
+    .slide-title h1 { font-size: 2.5rem; }
+    .grid-2, .grid-3, .demo-grid { grid-template-columns: 1fr; }
+    .arch-flow { flex-direction: column; }
+    .arch-arrow { transform: rotate(90deg); }
+    .nav-dots { display: none; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  .slide > * {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .slide > *:nth-child(2) { animation-delay: 0.1s; }
+  .slide > *:nth-child(3) { animation-delay: 0.2s; }
+  .slide > *:nth-child(4) { animation-delay: 0.3s; }
+  .slide > *:nth-child(5) { animation-delay: 0.4s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- ===== SLIDE 1: TITLE ===== -->
+<section class="slide slide-title" id="slide-1">
+  <div class="slide-number">01 / 10</div>
+  <h1>World Models</h1>
+  <p class="subtitle">From Architecture to Frontier — A Practitioner's Overview</p>
+  <p class="meta">Guilin Zhang · March 2026<br>
+  <a href="https://github.com/GuilinDev" target="_blank">github.com/GuilinDev</a></p>
+</section>
+
+<!-- ===== SLIDE 2: WHAT & WHY ===== -->
+<section class="slide" id="slide-2">
+  <div class="slide-number">02 / 10</div>
+  <h2>What Is a <span class="accent">World Model</span>?</h2>
+
+  <div class="quote-block">
+    "A world model is an internal simulator that allows an agent to predict the consequences of its actions without actually performing them — the key to human-level AI."
+    <div class="author">— Yann LeCun, Turing Award Laureate (2022)</div>
+  </div>
+
+  <p style="color: var(--text-dim); margin-bottom: 28px; font-size: 1.05rem;">
+    Current large models excel at pattern matching but fail at four fundamental capabilities:
+  </p>
+
+  <div class="grid-2">
+    <div class="card card-red">
+      <div class="icon">🧲</div>
+      <h3>No Physical Common Sense</h3>
+      <p>LLMs don't understand gravity, momentum, or spatial reasoning. They predict tokens, not physics.</p>
+    </div>
+    <div class="card card-orange">
+      <div class="icon">🔭</div>
+      <h3>Weak Long-Horizon Planning</h3>
+      <p>End-to-end systems can't look ahead — they react step-by-step without simulating consequences.</p>
+    </div>
+    <div class="card card-accent">
+      <div class="icon">🔗</div>
+      <h3>No Causal Reasoning</h3>
+      <p>Correlation ≠ causation. Models learn "what co-occurs" but not "what causes what."</p>
+    </div>
+    <div class="card card-cyan">
+      <div class="icon">📊</div>
+      <h3>Data Inefficiency</h3>
+      <p>Require massive labeled data. Humans learn to catch a ball in minutes, not millions of trials.</p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 24px;">
+    <strong>World Models solve this</strong> by building an internal simulator of the environment — learn physics, simulate outcomes, plan before acting. 90%+ reduction in real-world interaction needed.
+  </div>
+</section>
+
+<!-- ===== SLIDE 3: LeCun's JEPA ===== -->
+<section class="slide" id="slide-3">
+  <div class="slide-number">03 / 10</div>
+  <h2>LeCun's Blueprint: <span class="accent">JEPA</span></h2>
+
+  <p style="color: var(--text-dim); margin-bottom: 28px; font-size: 1.05rem;">
+    Joint Embedding Predictive Architecture — the core of LeCun's vision for how world models should work.
+  </p>
+
+  <div class="grid-2">
+    <div>
+      <div class="card card-accent" style="margin-bottom: 20px;">
+        <h3>🧠 Key Insight</h3>
+        <p><strong style="color: var(--accent-light);">Don't predict pixels. Predict representations.</strong></p>
+        <p style="margin-top: 8px;">Instead of generating raw images/video of the future (expensive, noisy), predict in a learned abstract representation space. Think "predict the meaning, not the pixels."</p>
+      </div>
+
+      <div class="card card-green">
+        <h3>How JEPA Works</h3>
+        <ul>
+          <li>Encode observation → representation <strong>y</strong></li>
+          <li>Encode target → representation <strong>ŷ</strong></li>
+          <li>Predictor learns: <strong>ŷ = f(y, action)</strong></li>
+          <li>Loss is in <em>embedding space</em>, not pixel space</li>
+          <li>Avoids mode collapse via asymmetric architecture (EMA target encoder)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="card card-orange" style="margin-bottom: 20px;">
+        <h3>Why It Matters</h3>
+        <ul>
+          <li><strong>Efficient</strong> — no need to reconstruct every pixel</li>
+          <li><strong>Robust</strong> — focuses on "what matters" not visual noise</li>
+          <li><strong>Scalable</strong> — representations are compact, physics-friendly</li>
+          <li><strong>Multi-modal</strong> — same framework for video, audio, touch</li>
+        </ul>
+      </div>
+
+      <div class="card card-pink">
+        <h3>V-JEPA (2024)</h3>
+        <p>Meta's Video JEPA — learns world dynamics from unlabeled video by predicting masked spatiotemporal regions in representation space. No pixel reconstruction, no text supervision.</p>
+        <div class="tech-stack" style="margin-top: 8px;">
+          <span class="tag tag-pink">Self-Supervised</span>
+          <span class="tag tag-cyan">Video Understanding</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>JEPA vs Generative Models:</strong> GPT/Sora predict the next token/frame. JEPA predicts the next <em>abstract state</em>. This is why LeCun argues generative models are a dead end for world understanding — they waste capacity modeling irrelevant details.
+  </div>
+</section>
+
+<!-- ===== SLIDE 4: TWO TYPES ===== -->
+<section class="slide" id="slide-4">
+  <div class="slide-number">04 / 10</div>
+  <h2>Two Types of <span class="accent">World Models</span></h2>
+
+  <div class="grid-2">
+    <div class="card card-accent">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="margin: 0;">🎯 Predictive (Decision-Oriented)</h3>
+        <span class="tag tag-purple">Core Mainstream</span>
+      </div>
+      <ul>
+        <li>Models state transitions, rewards, causal dynamics</li>
+        <li>Goal: predict future states accurately for planning</li>
+        <li>Input: low-dim physics (position, velocity, joint angles)</li>
+        <li>Output: future states + values + uncertainty</li>
+        <li>Sim-to-Real transfer: <strong style="color: var(--green);">easier</strong></li>
+      </ul>
+      <div class="tech-stack" style="margin-top: 16px;">
+        <span class="tag tag-purple">PlaNet</span>
+        <span class="tag tag-purple">Dreamer V3/V4</span>
+        <span class="tag tag-purple">TD-MPC2</span>
+      </div>
+    </div>
+
+    <div class="card card-cyan">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="margin: 0;">🎨 Generative (Perception-Oriented)</h3>
+        <span class="tag tag-cyan">Simulation / Data Aug</span>
+      </div>
+      <ul>
+        <li>Generates high-dim observations (images, point clouds)</li>
+        <li>Goal: visually reconstruct scenes, build virtual environments</li>
+        <li>Input: raw perception (pixels, video frames)</li>
+        <li>Output: reconstructed observations, virtual scenes</li>
+        <li>Physics fidelity: <strong style="color: var(--orange);">weaker</strong>, needs extra constraints</li>
+      </ul>
+      <div class="tech-stack" style="margin-top: 16px;">
+        <span class="tag tag-cyan">Genie 3</span>
+        <span class="tag tag-cyan">UniSim</span>
+        <span class="tag tag-cyan">Sora-like</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 24px;">
+    <strong>Where does JEPA fit?</strong> JEPA is a <em>predictive</em> world model that operates in representation space — it doesn't generate pixels (like generative models) and doesn't require reward signals (like RL-based predictive models). It's LeCun's "third way."
+  </div>
+</section>
+
+<!-- ===== SLIDE 5: ARCHITECTURE ===== -->
+<section class="slide" id="slide-5">
+  <div class="slide-number">05 / 10</div>
+  <h2>Core <span class="accent">Architecture</span></h2>
+
+  <p style="color: var(--text-dim); margin-bottom: 16px;">The classic three-layer pipeline (Ha & Schmidhuber, 2018) → evolved into RSSM (Dreamer series):</p>
+
+  <div class="arch-flow">
+    <div class="arch-box">
+      <div class="label">Input</div>
+      <div class="name">🎥 Raw Observation</div>
+      <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">Images, LiDAR, IMU</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-box">
+      <div class="label">Layer 1: Encoder</div>
+      <div class="name">📐 Perception</div>
+      <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">VAE / CNN / ViT → compact latent</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-box highlight">
+      <div class="label">Layer 2: Dynamics</div>
+      <div class="name">🧠 World State Model</div>
+      <div style="font-size: 0.75rem; color: var(--accent-light); margin-top: 4px;">RSSM: deterministic + stochastic</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-box">
+      <div class="label">Layer 3: Predictor</div>
+      <div class="name">🔮 Future States</div>
+      <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">Rewards, values, rollouts</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 24px;">
+    <div class="card card-accent">
+      <h3>RSSM — The Standard (Dreamer)</h3>
+      <p><strong style="color: var(--accent-light);">Recurrent State-Space Model</strong> — the backbone of modern predictive world models.</p>
+      <ul style="margin-top: 8px;">
+        <li><strong>Deterministic path:</strong> RNN/GRU remembers history</li>
+        <li><strong>Stochastic path:</strong> latent variable models uncertainty</li>
+        <li>Together: accurate + robust long-horizon rollouts</li>
+        <li>Handles partial observability gracefully</li>
+      </ul>
+    </div>
+    <div class="card card-green">
+      <h3>DreamerV4 — The Evolution</h3>
+      <p>Replaces RSSM's RNN with <strong style="color: var(--green);">Transformer World Model + Video Tokenizer</strong>.</p>
+      <ul style="margin-top: 8px;">
+        <li>PyTorch native (V3 was JAX)</li>
+        <li>Shortcut Forcing for stable training</li>
+        <li>Offline-only diamond mining in Minecraft</li>
+        <li>Scales better with compute</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="formula">
+    p<sub>θ</sub>(s<sub>t+1</sub>, o<sub>t</sub> | s<sub>t</sub>, a<sub>t</sub>) , &nbsp; q<sub>φ</sub>(s<sub>t</sub> | o<sub>1:t</sub>, a<sub>1:t-1</sub>)
+  </div>
+</section>
+
+<!-- ===== SLIDE 6: VLA vs World Models ===== -->
+<section class="slide" id="slide-6">
+  <div class="slide-number">06 / 10</div>
+  <h2>World Models <span class="accent">vs</span> VLA</h2>
+
+  <p style="color: var(--text-dim); margin-bottom: 24px;">Two paradigms for embodied intelligence — converging, not competing.</p>
+
+  <table class="comparison-table">
+    <thead>
+      <tr>
+        <th>Dimension</th>
+        <th>🧲 World Model</th>
+        <th>🗣️ VLA (Vision-Language-Action)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Core</strong></td>
+        <td>Physics dynamics model</td>
+        <td>Large language model as hub</td>
+      </tr>
+      <tr>
+        <td><strong>Focus</strong></td>
+        <td>Space, motion, causality</td>
+        <td>Semantics, instructions, reasoning</td>
+      </tr>
+      <tr>
+        <td><strong>Analogy</strong></td>
+        <td>AI <strong style="color: var(--accent-light);">"Physicist"</strong></td>
+        <td>AI <strong style="color: var(--pink);">"Linguist"</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Real-time</strong></td>
+        <td style="color: var(--green);">High — closed-loop control</td>
+        <td style="color: var(--orange);">Lower — language reasoning overhead</td>
+      </tr>
+      <tr>
+        <td><strong>Sim-to-Real</strong></td>
+        <td style="color: var(--green);">Easier — physics-aligned</td>
+        <td style="color: var(--orange);">Harder — needs execution adapters</td>
+      </tr>
+      <tr>
+        <td><strong>Best for</strong></td>
+        <td>Self-driving, industrial robots, drones</td>
+        <td>Service robots, home assistants, HRI</td>
+      </tr>
+      <tr>
+        <td><strong>Key works</strong></td>
+        <td>DreamerV3, TD-MPC2, Huawei ADS</td>
+        <td>Wayve LINGO-1, Li Auto MindVLA</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 24px;">
+    <strong>Convergence:</strong> The frontier is <em>VLA + World Model</em> — VLA handles high-level semantic understanding ("pick up the red cup"), world model handles low-level physics simulation (how to actually move the arm). Think: <strong>language on top, physics underneath.</strong>
+  </div>
+</section>
+
+<!-- ===== SLIDE 7: RL + MPC ===== -->
+<section class="slide" id="slide-7">
+  <div class="slide-number">07 / 10</div>
+  <h2>Fusion: <span class="accent">RL + MPC</span> + World Models</h2>
+
+  <p style="color: var(--text-dim); margin-bottom: 28px;">World model as the simulator. RL for global optimization. MPC for real-time control. Three components, one loop.</p>
+
+  <div class="grid-2">
+    <div class="card card-accent">
+      <h3>Paradigm 1: WM + MPC</h3>
+      <span class="tag tag-purple" style="margin-bottom: 12px;">Most Mature</span>
+      <p>World model replaces unknown dynamics → MPC optimizes actions in learned latent space. Rolling horizon, re-plan every step.</p>
+      <p style="margin-top: 8px; color: var(--text-dim);"><strong>Key:</strong> PlaNet, Dreamer, TD-MPC2</p>
+    </div>
+
+    <div class="card card-green">
+      <h3>Paradigm 2: RL + WM + MPC</h3>
+      <span class="tag tag-green" style="margin-bottom: 12px;">Global + Local</span>
+      <p>RL learns global value function V(s) for long-term guidance. MPC handles local constraint optimization in real-time.</p>
+      <p style="margin-top: 8px; color: var(--text-dim);"><strong>Best for:</strong> Autonomous driving</p>
+    </div>
+
+    <div class="card card-orange">
+      <h3>Paradigm 3: RL Tunes MPC</h3>
+      <span class="tag tag-orange" style="margin-bottom: 12px;">Adaptive</span>
+      <p>RL optimizes MPC hyperparameters (cost weights, dynamics params) instead of hand-tuning. Auto-adapts to changing environments.</p>
+    </div>
+
+    <div class="card card-cyan">
+      <h3>Paradigm 4: Differentiable MPC</h3>
+      <span class="tag tag-cyan" style="margin-bottom: 12px;">End-to-End</span>
+      <p>MPC as differentiable Actor + Critic evaluates. Joint training end-to-end. Best for high-speed drones, robots needing RL adaptability + MPC stability.</p>
+    </div>
+  </div>
+
+  <div class="formula">
+    a*<sub>0:T</sub> = argmin Σ<sub>k</sub> r̂<sub>k</sub>(ŝ<sub>k</sub>, a<sub>k</sub>) + V̂<sub>T</sub>(ŝ<sub>T</sub>) &nbsp;&nbsp; subject to &nbsp; ŝ<sub>k+1</sub> = P̂<sub>θ</sub>(ŝ<sub>k</sub>, a<sub>k</sub>)
+  </div>
+</section>
+
+<!-- ===== SLIDE 8: SIM-TO-REAL ===== -->
+<section class="slide" id="slide-8">
+  <div class="slide-number">08 / 10</div>
+  <h2>Sim-to-Real: <span class="accent">The Hard Part</span></h2>
+
+  <p style="color: var(--text-dim); margin-bottom: 24px;">Models trained in simulation often fail catastrophically on real hardware. Three gaps explain why.</p>
+
+  <div class="grid-3">
+    <div class="card card-red">
+      <div class="icon">💥</div>
+      <h3>Dynamics Gap</h3>
+      <p><strong>Most fatal.</strong> Sim assumes perfect rigid bodies, zero friction, no latency. Reality has friction, flex, motor lag, mass errors. One step off → cascading failure.</p>
+    </div>
+    <div class="card card-orange">
+      <div class="icon">👁️</div>
+      <h3>Perception Gap</h3>
+      <p>Sim has perfect state. Reality has noisy cameras, IMU drift, occlusion, lighting changes. Partial observability breaks state estimation.</p>
+    </div>
+    <div class="card card-accent">
+      <div class="icon">🦾</div>
+      <h3>Execution Gap</h3>
+      <p>Sim executes actions perfectly. Real motors have torque limits, dead zones, control delay. Action mismatch amplifies compound errors.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 32px; margin-bottom: 16px;">Engineering Checklist for Real Deployment</h3>
+
+  <div class="grid-2">
+    <div class="card" style="border: 1px solid rgba(52,211,153,0.2);">
+      <ul>
+        <li>✅ <strong>State:</strong> Use low-dim physics, not raw pixels</li>
+        <li>✅ <strong>Physics priors:</strong> Embed constraints in loss function</li>
+        <li>✅ <strong>Domain randomization:</strong> Randomize mass, friction, lighting in sim</li>
+        <li>✅ <strong>DAgger fine-tune:</strong> Small real-world data, update dynamics only</li>
+      </ul>
+    </div>
+    <div class="card" style="border: 1px solid rgba(52,211,153,0.2);">
+      <ul>
+        <li>✅ <strong>MPC ≥ 20Hz:</strong> Re-plan every step from real observation</li>
+        <li>✅ <strong>Short rollouts:</strong> 5–20 steps max, avoid error explosion</li>
+        <li>✅ <strong>Safety layer:</strong> Hard-coded limits, independent collision detection</li>
+        <li>✅ <strong>Uncertainty:</strong> Bayesian WM → back off when uncertain</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 9: MILESTONES ===== -->
+<section class="slide" id="slide-9">
+  <div class="slide-number">09 / 10</div>
+  <h2>Milestones <span class="accent">Timeline</span></h2>
+
+  <div class="grid-2">
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="year">2018</div>
+        <div class="title">World Models — Ha & Schmidhuber</div>
+        <div class="desc">First formal framework. VAE encoder + RNN dynamics + controller. Proved virtual training transfers.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2019</div>
+        <div class="title">PlaNet — Hafner et al.</div>
+        <div class="desc">RSSM architecture. Pure model-based planning achieves SOTA in continuous control.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2020–23</div>
+        <div class="title">Dreamer V1 → V2 → V3</div>
+        <div class="desc">V3: single config, 150+ tasks, SOTA on Minecraft diamond. Published in Nature 2025.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2022</div>
+        <div class="title">LeCun — "A Path Towards AMI"</div>
+        <div class="desc">JEPA position paper. Argues generative models are wrong path; prediction in representation space is key.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2023–24</div>
+        <div class="title">TD-MPC / TD-MPC2</div>
+        <div class="desc">Implicit world model + latent-space MPC. Gradient-based planning. Massive sample efficiency gains.</div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="year">2024</div>
+        <div class="title">V-JEPA — Meta</div>
+        <div class="desc">Video JEPA. Self-supervised video understanding by predicting masked regions in embedding space. No pixels, no text.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2024</div>
+        <div class="title">Genie — DeepMind</div>
+        <div class="desc">Large-scale video pretraining → zero-shot generalization to interactive environments from a single image.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2025</div>
+        <div class="title">DreamerV4</div>
+        <div class="desc">Transformer world model + video tokenizer. PyTorch native. Shortcut Forcing. Offline Minecraft diamonds.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2025</div>
+        <div class="title">Genie 3 — DeepMind</div>
+        <div class="desc">Interactive 3D world model. Dynamic scene editing, long-horizon physics, real-time virtual training environments.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="year">2026</div>
+        <div class="title">WorldCache / PERSIST</div>
+        <div class="desc">Inference acceleration (2.6–3.7× speedup) and persistent 3D state models. Making world models practical.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 10: MY WORK ===== -->
+<section class="slide" id="slide-10">
+  <div class="slide-number">10 / 10</div>
+  <h2>My <span class="accent">Explorations</span></h2>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="demo-header">
+        <h3>🏙️ Traffic Intersection Simulation</h3>
+        <span class="tag tag-purple">Multi-Agent World Model Demo</span>
+      </div>
+      <div class="demo-body">
+        <p>Isometric 2.5D city simulation with <strong>92 autonomous agents</strong> navigating 4 intersections, 35 buildings. Agents follow learned traffic dynamics with collision avoidance.</p>
+        <p>Python simulation → frame-level state export → Remotion React+SVG → cinematic MP4 (1920×1080, 30fps).</p>
+        <div class="tech-stack">
+          <span class="tag tag-purple">Python</span>
+          <span class="tag tag-cyan">Remotion</span>
+          <span class="tag tag-green">React + SVG</span>
+          <span class="tag tag-orange">H.264</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-header">
+        <h3>🏘️ AI Town — Generative Agents</h3>
+        <span class="tag tag-green">Godot + FastAPI</span>
+      </div>
+      <div class="demo-body">
+        <p>Inspired by Stanford's <em>Generative Agents</em> (Park et al., 2023). A small town where AI agents live, remember, reflect, and interact — built with <strong>Godot game engine</strong> for real-time visualization.</p>
+        <p>Each agent has: perception → memory stream → reflection → planning → action loop. FastAPI backend handles LLM calls and agent state.</p>
+        <div class="tech-stack">
+          <span class="tag tag-green">Godot</span>
+          <span class="tag tag-purple">FastAPI</span>
+          <span class="tag tag-pink">LLM Agents</span>
+          <span class="tag tag-cyan">Memory Stream</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-accent" style="margin-top: 24px;">
+    <h3>🔬 Research Direction: World Model as Universal Agent Evaluation Sandbox</h3>
+    <p style="margin-top: 8px;">
+      <strong style="color: var(--accent-light);">Core question:</strong> Can a world model's simulation fidelity replace or augment traditional scripted simulation for evaluating multi-agent systems?
+    </p>
+    <p>If yes → counterfactual reasoning, causal attribution, emergent behavior prediction — things scripted simulators can't do.</p>
+    <div style="display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap;">
+      <span class="tag tag-purple">DreamerV4</span>
+      <span class="tag tag-green">Multi-Agent Eval</span>
+      <span class="tag tag-cyan">Sim-to-Real</span>
+      <span class="tag tag-orange">ICML / NeurIPS Target</span>
+    </div>
+  </div>
+
+  <p style="color: var(--text-dim); margin-top: 24px; text-align: center; font-size: 1.1rem;">
+    Let's discuss. &nbsp;→&nbsp; <a href="https://github.com/GuilinDev" style="color: var(--accent-light); text-decoration: none;">github.com/GuilinDev</a>
+  </p>
+</section>
+
+<script>
+  // Nav dots
+  const slides = document.querySelectorAll('.slide');
+  const navDots = document.getElementById('navDots');
+
+  slides.forEach((slide, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot';
+    dot.title = `Slide ${i + 1}`;
+    dot.addEventListener('click', () => {
+      slide.scrollIntoView({ behavior: 'smooth' });
+    });
+    navDots.appendChild(dot);
+  });
+
+  // Active dot tracking
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const index = Array.from(slides).indexOf(entry.target);
+        document.querySelectorAll('.nav-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === index);
+        });
+      }
+    });
+  }, { threshold: 0.5 });
+
+  slides.forEach(s => observer.observe(s));
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    const dots = document.querySelectorAll('.nav-dot');
+    const active = document.querySelector('.nav-dot.active');
+    const idx = Array.from(dots).indexOf(active);
+
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      if (idx < slides.length - 1) slides[idx + 1].scrollIntoView({ behavior: 'smooth' });
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (idx > 0) slides[idx - 1].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+</script>
+
+</body>
+</html>
